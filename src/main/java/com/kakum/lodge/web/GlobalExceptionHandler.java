@@ -64,7 +64,8 @@ public class GlobalExceptionHandler {
                 "Missing required parameter '" + ex.getParameterName() + "'", Map.of());
     }
 
-    private ResponseEntity<ApiError> build(HttpStatus status, String message, Map<String, String> fields) {
+    private ResponseEntity<ApiError> build(HttpStatus status, 
+        String message, Map<String, String> fields) {
         if (status.is5xxServerError()) {
             log.warn("{} {}: {}", status.value(), status.getReasonPhrase(), message);
         } else {
