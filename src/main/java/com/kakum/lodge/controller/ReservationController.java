@@ -4,7 +4,7 @@ import com.kakum.lodge.dto.ReservationEventResponse;
 import com.kakum.lodge.dto.ReservationRequest;
 import com.kakum.lodge.dto.ReservationResponse;
 import com.kakum.lodge.service.ReservationService;
-import com.kakum.lodge.web.GlobalExceptionHandler.ApiError;
+import com.kakum.lodge.web.ApiError;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
