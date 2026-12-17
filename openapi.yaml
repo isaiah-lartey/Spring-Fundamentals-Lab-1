@@ -1,0 +1,644 @@
+openapi: 3.1.0
+info:
+  title: OpenAPI definition
+  version: v0
+servers:
+- url: http://localhost:8080
+  description: Generated server url
+tags:
+- name: Reservations
+  description: Retry-safe booking. The client chooses the reservation id and reuses
+    it when it retries.
+- name: Availability
+  description: "Read-only check of a cabin's dates. Advisory: a booking can still\
+    \ be refused with 409."
+paths:
+  /api/reservations/{id}:
+    get:
+      tags:
+      - Reservations
+      summary: Fetch one reservation
+      operationId: get
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: "The reservation, including cancelled ones."
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ReservationResponse"
+        "400":
+          description: "The id is not a UUID. The body is Spring's default error,\
+            \ not ApiError."
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ReservationResponse"
+        "404":
+          description: Unknown reservation.
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiError"
+    put:
+      tags:
+      - Reservations
+      summary: Book a cabin (safe to retry)
+      description: "The client chooses the id (a UUID) and reuses it on every retry.\
+        \ The first request creates the reservation (201). The same id with the same\
+        \ body returns the stored reservation (200) and changes nothing. The same\
+        \ id with a different body is refused (409). A stay runs from checkIn up to,\
+        \ but not including, checkOut, so it may start on the day another ends. The\
+        \ server sets the total price."
+      operationId: reserve
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReservationRequest"
+        required: true
+      responses:
+        "201":
+          description: Reservation created. Location points to it.
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ReservationResponse"
+        "200":
+          description: "Same id, same body: the stored reservation is returned and\
+            \ nothing new is created."
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ReservationResponse"
+        "400":
+          description: "Invalid input (fields listed), check-out not after check-in,\
+            \ stay over 365 nights, or more guests than the cabin sleeps. A malformed\
+            \ JSON body or an id that is not a UUID returns Spring's default error\
+            \ body instead."
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: Unknown cabin.
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "409":
+          description: "The dates overlap an existing reservation or booking, or the\
+            \ id was already used for a different request."
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiError"
+    delete:
+      tags:
+      - Reservations
+      summary: Cancel a reservation
+      description: "The record is kept and marked CANCELLED, and its history gains\
+        \ an event. Repeating the request changes nothing."
+      operationId: cancel
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "204":
+          description: Cancelled. Also returned on a repeat.
+        "400":
+          description: "The id is not a UUID. The body is Spring's default error,\
+            \ not ApiError."
+        "404":
+          description: Unknown reservation.
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /api/cabins/{id}:
+    get:
+      tags:
+      - cabin-controller
+      operationId: get_1
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CabinResponse"
+    put:
+      tags:
+      - cabin-controller
+      operationId: update
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CabinRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CabinResponse"
+    delete:
+      tags:
+      - cabin-controller
+      operationId: delete
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+  /api/bookings/{id}:
+    get:
+      tags:
+      - booking-controller
+      operationId: get_2
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/BookingResponse"
+    put:
+      tags:
+      - booking-controller
+      operationId: update_1
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BookingRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/BookingResponse"
+    delete:
+      tags:
+      - booking-controller
+      operationId: delete_1
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+  /api/cabins:
+    get:
+      tags:
+      - cabin-controller
+      operationId: list
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CabinResponse"
+    post:
+      tags:
+      - cabin-controller
+      operationId: create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CabinRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CabinResponse"
+  /api/bookings:
+    get:
+      tags:
+      - booking-controller
+      operationId: list_1
+      parameters:
+      - name: cabinId
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BookingResponse"
+    post:
+      tags:
+      - booking-controller
+      operationId: create_1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BookingRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/BookingResponse"
+  /api/reservations:
+    get:
+      tags:
+      - Reservations
+      summary: List reservations
+      description: "Reservations only; bookings made through /api/bookings are not\
+        \ included. Filter by cabinId, or omit it for all."
+      operationId: list_2
+      parameters:
+      - name: cabinId
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: Reservations in the order they were booked.
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ReservationResponse"
+  /api/reservations/{id}/history:
+    get:
+      tags:
+      - Reservations
+      summary: Reservation history
+      description: "Every event in order, each with the terms and price as they were\
+        \ at that moment. Reservations only; /api/bookings keeps no history."
+      operationId: history
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: "The events, oldest first."
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ReservationEventResponse"
+        "400":
+          description: "The id is not a UUID. The body is Spring's default error,\
+            \ not ApiError."
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ReservationEventResponse"
+        "404":
+          description: Unknown reservation.
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /api/cabins/{cabinId}/availability:
+    get:
+      tags:
+      - Availability
+      summary: Check a cabin's availability for a date range
+      description: "Returns whether the range is free, the total price when it is,\
+        \ and the cabin's occupied ranges (reservations and bookings) that end after\
+        \ 'from'. Dates are yyyy-MM-dd; 'to' is the check-out day."
+      operationId: check
+      parameters:
+      - name: cabinId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: from
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+      responses:
+        "200":
+          description: Availability. totalPrice is null when taken.
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AvailabilityResponse"
+        "400":
+          description: '''to'' is not after ''from'' (ApiError body). Missing or malformed
+            dates return Spring''s default error body instead.'
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: Unknown cabin.
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiError"
+components:
+  schemas:
+    ReservationRequest:
+      type: object
+      properties:
+        cabinId:
+          type: integer
+          format: int64
+        checkIn:
+          type: string
+          format: date
+        checkOut:
+          type: string
+          format: date
+        guests:
+          type: integer
+          format: int32
+          minimum: 1
+        guestName:
+          type: string
+          minLength: 1
+        phone:
+          type: string
+          minLength: 1
+      required:
+      - cabinId
+      - checkIn
+      - checkOut
+      - guestName
+      - phone
+    ReservationResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        cabinId:
+          type: integer
+          format: int64
+        checkIn:
+          type: string
+          format: date
+        checkOut:
+          type: string
+          format: date
+        guests:
+          type: integer
+          format: int32
+        guestName:
+          type: string
+        phone:
+          type: string
+        nights:
+          type: integer
+          format: int32
+        totalPrice:
+          type: number
+        status:
+          type: string
+          enum:
+          - CONFIRMED
+          - CANCELLED
+    ApiError:
+      type: object
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+        status:
+          type: integer
+          format: int32
+        error:
+          type: string
+        message:
+          type: string
+        fields:
+          type: object
+          additionalProperties:
+            type: string
+    CabinRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        sleeps:
+          type: integer
+          format: int32
+          minimum: 1
+        nightlyRate:
+          type: number
+          minimum: 0.00
+      required:
+      - name
+      - nightlyRate
+    CabinResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        sleeps:
+          type: integer
+          format: int32
+        nightlyRate:
+          type: number
+    BookingRequest:
+      type: object
+      properties:
+        cabinId:
+          type: integer
+          format: int64
+        checkIn:
+          type: string
+          format: date
+        checkOut:
+          type: string
+          format: date
+        guests:
+          type: integer
+          format: int32
+          minimum: 1
+        guestName:
+          type: string
+          minLength: 1
+        phone:
+          type: string
+          minLength: 1
+      required:
+      - cabinId
+      - checkIn
+      - checkOut
+      - guestName
+      - phone
+    BookingResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        cabinId:
+          type: integer
+          format: int64
+        checkIn:
+          type: string
+          format: date
+        checkOut:
+          type: string
+          format: date
+        guests:
+          type: integer
+          format: int32
+        guestName:
+          type: string
+        phone:
+          type: string
+    ReservationEventResponse:
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+          - CREATED
+          - CANCELLED
+        at:
+          type: string
+          format: date-time
+        cabinId:
+          type: integer
+          format: int64
+        checkIn:
+          type: string
+          format: date
+        checkOut:
+          type: string
+          format: date
+        guests:
+          type: integer
+          format: int32
+        guestName:
+          type: string
+        phone:
+          type: string
+        totalPrice:
+          type: number
+    AvailabilityResponse:
+      type: object
+      properties:
+        cabinId:
+          type: integer
+          format: int64
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        available:
+          type: boolean
+        totalPrice:
+          type: number
+        occupied:
+          type: array
+          items:
+            $ref: "#/components/schemas/Range"
+    Range:
+      type: object
+      properties:
+        checkIn:
+          type: string
+          format: date
+        checkOut:
+          type: string
+          format: date
