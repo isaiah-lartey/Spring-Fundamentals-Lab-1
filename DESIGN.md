@@ -12,9 +12,9 @@ Reservation: `id` (UUID chosen by the client), `cabinId`, `checkIn`, `checkOut`,
 |---|---|---|---|
 | Book a cabin | `PUT /api/reservations/{id}` | `201` + `Location` first time; `200` on identical repeat | `400` invalid input, check-out not after check-in, stay over 365 nights, guests above [`sleeps`](https://github.com/isaiah-lartey/Spring-Fundamentals-Lab-1/blob/59c4892/src/main/java/com/kakum/lodge/model/Cabin.java#L8-L9) · `404` unknown cabin · `409` overlapping dates, or id reused with a different body |
 | Read | `GET /api/reservations/{id}` | `200` | `404` · `400` id not a UUID |
-| List | `GET /api/reservations?cabinId=` | `200` (new reservations only) | none |
-| Cancel | `DELETE /api/reservations/{id}` | `204` (also on repeat); record kept as `CANCELLED` | `404` |
-| History | `GET /api/reservations/{id}/history` | `200` | `404` |
+| List | `GET /api/reservations?cabinId=` | `200` (new reservations only) | `400` non-numeric `cabinId` |
+| Cancel | `DELETE /api/reservations/{id}` | `204` (also on repeat); record kept as `CANCELLED` | `404` · `400` id not a UUID |
+| History | `GET /api/reservations/{id}/history` | `200` | `404` · `400` id not a UUID |
 | Availability (improvement) | `GET /api/cabins/{id}/availability?from=&to=` | `200` | `404` · `400` |
 
 Overlap rule: `[checkIn, checkOut)`, so same-day turnover is allowed. It is checked against active reservations and [existing bookings](https://github.com/isaiah-lartey/Spring-Fundamentals-Lab-1/blob/59c4892/src/main/java/com/kakum/lodge/repository/BookingRepository.java#L29-L31) for the cabin.
@@ -28,6 +28,7 @@ Overlap rule: `[checkIn, checkOut)`, so same-day turnover is allowed. It is chec
 | `PUT /{id}`, different body | unchanged | `409` |
 | `PUT /{new-id}`, overlapping dates | unchanged | `409` |
 | `DELETE /{id}` twice | one `CANCELLED` event | `204`, `204` |
+| `PUT /{id}`, same body, after cancel | stays `CANCELLED`, no new event | `200` |
 
 <br />
 <br />
