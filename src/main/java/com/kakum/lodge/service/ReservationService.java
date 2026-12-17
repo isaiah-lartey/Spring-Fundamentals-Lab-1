@@ -43,7 +43,11 @@ public class ReservationService {
         this.clock = clock;
     }
 
-    /** Safe to repeat: the id is the key, so a retry finds the first result instead of booking again. */
+    /**
+     * Safe to repeat: the id is the key, so a retry finds the first result instead of booking
+     * again. The whole find-check-save runs under one lock, so two concurrent requests cannot
+     * both pass the overlap check. In-process only: does not coordinate across instances.
+     */
     public Result reserve(UUID id, ReservationRequest request) {
         var terms = request.toTerms();
         synchronized (lock) {
