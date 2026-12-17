@@ -31,6 +31,12 @@ class DateRangeTest {
         assertEquals(3, booked.nights());
     }
 
+    @Test
+    void rejectsNullDates() {
+        assertThrows(BadRequestException.class, () -> new DateRange(null, LocalDate.parse("2027-01-11")));
+        assertThrows(BadRequestException.class, () -> new DateRange(LocalDate.parse("2027-01-08"), null));
+    }
+
     @ParameterizedTest
     @CsvSource({"2027-01-08", "2027-01-07"})
     void rejectsCheckOutNotAfterCheckIn(String checkOut) {

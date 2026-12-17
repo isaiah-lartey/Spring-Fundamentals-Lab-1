@@ -9,6 +9,9 @@ import java.time.temporal.ChronoUnit;
 public record DateRange(LocalDate checkIn, LocalDate checkOut) {
 
     public DateRange {
+        if (checkIn == null || checkOut == null) {
+            throw new BadRequestException("checkIn and checkOut are required");
+        }
         if (!checkOut.isAfter(checkIn)) {
             throw new BadRequestException("Check-out must be after check-in");
         }

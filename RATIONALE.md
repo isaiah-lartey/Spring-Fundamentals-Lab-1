@@ -44,13 +44,13 @@ A cancellation appends an event and deletes nothing. Each event keeps the terms 
 
 ## 7. Tests
 
-`mvn clean test`: 107 tests, 0 failures. The 14 starter tests are unmodified.
+`mvn clean test`: 112 tests, 0 failures. The 14 starter tests are unmodified.
 
 Covered:
 
 - **Retry safety:** the same `PUT` twice gives `201` then `200`, with one reservation and one event. A reused id with a different body gives `409`. A retry after cancel does not revive the stay.
-- **Concurrency:** 50 rounds of 8 threads, for simultaneous retries and for different ids on the same dates. One winner each round.
-- **Errors:** `400`, `404` and `409` paths, with messages asserted on the main cases.
+- **Concurrency:** 50 rounds of 8 threads, for simultaneous retries and for different ids on the same dates. One winner each round. A repository test also saves the same id from 8 threads and asserts one entry.
+- **Errors:** `400`, `404` and `409` paths, with messages asserted on the main cases, including null guards for `cabinId` and dates. The global handler's `invalid` and `notFound` paths are unit tested directly.
 - **Overlap edges:** same-day turnover and one-night overlaps, against reservations and front-desk bookings.
 - **Past check-in:** rejected with `400` ("Check-in cannot be in the past").
 - **Front-desk gap, characterised:** a sequential test shows `POST /api/bookings` still creates a booking that overlaps an existing reservation. This matches the design documented in §3.
@@ -71,4 +71,3 @@ Not covered:
 - No load test, and no test across several application instances.
 - Persistence: data is lost on restart.
 - The exported `openapi.yaml` has no automated test against behaviour.
-- Malformed JSON and missing query parameters return Spring's default error body, and its shape is not asserted.

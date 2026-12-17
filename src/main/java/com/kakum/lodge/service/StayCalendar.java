@@ -10,7 +10,11 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Stream;
 
-/** Answers "when is this cabin taken?" across reservations and front-desk bookings. */
+/**
+ * Domain collaborator that reads both {@code ReservationRepository} and
+ * {@code BookingRepository} to answer "when is this cabin taken?".
+ * Not a service: it holds no rules beyond date-range overlap and no state.
+ */
 @Component
 public class StayCalendar {
 

@@ -2,7 +2,7 @@ package com.kakum.lodge.controller;
 
 import com.kakum.lodge.dto.AvailabilityResponse;
 import com.kakum.lodge.service.AvailabilityService;
-import com.kakum.lodge.web.GlobalExceptionHandler.ApiError;
+import com.kakum.lodge.web.ApiError;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -33,12 +33,12 @@ public class AvailabilityController {
     @Operation(summary = "Check a cabin's availability for a date range",
             description = "Returns whether the range is free, the total price when it is, and "
                     + "the cabin's occupied ranges (reservations and bookings) that end after "
-                    + "'from'. Dates are yyyy-MM-dd; 'to' is the check-out day.")
+                    + "'from'. Dates are yyyy-MM-dd; 'to' is the check-out day. "
+                    + "totalPrice is null when the range is unavailable.")
     @ApiResponse(responseCode = "200", description = "Availability. totalPrice is null when taken.",
             content = @Content(schema = @Schema(implementation = AvailabilityResponse.class)))
     @ApiResponse(responseCode = "400",
-            description = "'to' is not after 'from' (ApiError body). Missing or malformed dates "
-                    + "return Spring's default error body instead.",
+            description = "Missing or malformed dates, or 'to' not after 'from'.",
             content = @Content(schema = @Schema(implementation = ApiError.class)))
     @ApiResponse(responseCode = "404", description = "Unknown cabin.",
             content = @Content(schema = @Schema(implementation = ApiError.class)))

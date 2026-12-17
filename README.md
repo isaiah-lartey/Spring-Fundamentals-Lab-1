@@ -159,7 +159,7 @@ Most errors look like this. `fields` lists each invalid field:
 }
 ```
 
-Unreadable requests (broken JSON, a badly formed id or date, a missing query parameter) get Spring's default error body instead.
+Broken JSON, a badly formed id or date, and a missing query parameter also return this error shape with status 400.
 
 ## How the code is organised
 
@@ -197,7 +197,7 @@ A good run ends with `BUILD SUCCESS`. To run one test class:
 mvn test -Dtest=ReservationRetryTest
 ```
 
-Tests are under `src/test/java/com/kakum/lodge/`. What they do and do not cover is in [RATIONALE.md](RATIONALE.md).
+112 tests, 0 failures. They cover retry safety, overlap edges, every error path, concurrency, cancel and history. What is not covered: coverage or mutation tooling, load tests, multiple instances, persistence, and testing the exported [openapi.yaml](openapi.yaml). Full detail in [RATIONALE.md](RATIONALE.md).
 
 
 ## Known limitations
@@ -206,10 +206,12 @@ Tests are under `src/test/java/com/kakum/lodge/`. What they do and do not cover 
 - **Data is lost on restart,** including history.
 - **Run one instance only.** The lock that prevents double reservations does not work across several instances.
 - **There is no login.** Anyone who can reach the API can use it.
+- **Guest phone numbers are returned to any caller**. There is no auth yet; masking or restricting `phone` belongs with the auth work.
+- `findByCabinId` scans the whole in-memory map. Fine at this size. A real database would index on `cabin_id` and `(cabin_id, check_in, check_out)`.
 
 ## More documents
 
-- [API design](DESIGN.md)
-- [Design rationale and test note](RATIONALE.md)
-- [AI use statement](AI_USE.md)
-- [OpenAPI spec](openapi.yaml)
+- [DESIGN.md](DESIGN.md) — resource model, URIs, verbs, status codes, and retry behaviour
+- [RATIONALE.md](RATIONALE.md) — design reasoning, test note and known limits
+- [AI_USE.md](AI_USE.md) — how AI tools were used, what was verified, what was rejected
+- [openapi.yaml](openapi.yaml) — the OpenAPI description generated from the running app

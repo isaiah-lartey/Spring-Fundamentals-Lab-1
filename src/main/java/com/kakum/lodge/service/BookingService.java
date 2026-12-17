@@ -29,33 +29,33 @@ public class BookingService {
 
     public BookingResponse get(Long id) { return toResponse(find(id)); }
 
-    public BookingResponse create(BookingRequest r) {
-        checkRequest(r);
-        Booking saved = bookings.save(new Booking(null, r.cabinId(), r.checkIn(), r.checkOut(),
-                r.guests(), r.guestName(), r.phone()));
+    public BookingResponse create(BookingRequest request) {
+        checkRequest(request);
+        Booking saved = bookings.save(new Booking(null, request.cabinId(), request.checkIn(), request.checkOut(),
+                request.guests(), request.guestName(), request.phone()));
         return toResponse(saved);
     }
 
-    public BookingResponse update(Long id, BookingRequest r) {
+    public BookingResponse update(Long id, BookingRequest request) {
         find(id);
-        checkRequest(r);
-        Booking saved = bookings.save(new Booking(id, r.cabinId(), r.checkIn(), r.checkOut(),
-                r.guests(), r.guestName(), r.phone()));
+        checkRequest(request);
+        Booking saved = bookings.save(new Booking(id, request.cabinId(), request.checkIn(), request.checkOut(),
+                request.guests(), request.guestName(), request.phone()));
         return toResponse(saved);
+    }
+
+    private void checkRequest(BookingRequest request) {
+        if (!cabins.existsById(request.cabinId())) {
+            throw new NotFoundException("Cabin " + request.cabinId() + " not found");
+        }
+        if (!request.checkOut().isAfter(request.checkIn())) {
+            throw new BadRequestException("Check-out must be after check-in");
+        }
     }
 
     public void delete(Long id) {
         find(id);
         bookings.deleteById(id);
-    }
-
-    private void checkRequest(BookingRequest r) {
-        if (!cabins.existsById(r.cabinId())) {
-            throw new NotFoundException("Cabin " + r.cabinId() + " not found");
-        }
-        if (!r.checkOut().isAfter(r.checkIn())) {
-            throw new BadRequestException("Check-out must be after check-in");
-        }
     }
 
     private Booking find(Long id) {
