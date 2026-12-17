@@ -54,9 +54,9 @@ public class ReservationController {
                     + "new is created.",
             content = @Content(schema = @Schema(implementation = ReservationResponse.class)))
     @ApiResponse(responseCode = "400",
-            description = "Invalid input (fields listed), check-out not after check-in, stay over "
-                    + "365 nights, or more guests than the cabin sleeps. A malformed JSON body or "
-                    + "an id that is not a UUID returns Spring's default error body instead.",
+            description = "Invalid input (fields listed), check-out not after check-in, check-in "
+                    + "in the past, stay over 365 nights, more guests than the cabin sleeps, or "
+                    + "a malformed body or id.",
             content = @Content(schema = @Schema(implementation = ApiError.class)))
     @ApiResponse(responseCode = "404", description = "Unknown cabin.",
             content = @Content(schema = @Schema(implementation = ApiError.class)))
@@ -89,8 +89,8 @@ public class ReservationController {
     @Operation(summary = "Fetch one reservation")
     @ApiResponse(responseCode = "200", description = "The reservation, including cancelled ones.",
             content = @Content(schema = @Schema(implementation = ReservationResponse.class)))
-    @ApiResponse(responseCode = "400",
-            description = "The id is not a UUID. The body is Spring's default error, not ApiError.")
+    @ApiResponse(responseCode = "400", description = "The id is not a valid UUID.",
+            content = @Content(schema = @Schema(implementation = ApiError.class)))
     @ApiResponse(responseCode = "404", description = "Unknown reservation.",
             content = @Content(schema = @Schema(implementation = ApiError.class)))
     @GetMapping("/{id}")
@@ -102,8 +102,8 @@ public class ReservationController {
             description = "The record is kept and marked CANCELLED, and its history gains an "
                     + "event. Repeating the request changes nothing.")
     @ApiResponse(responseCode = "204", description = "Cancelled. Also returned on a repeat.")
-    @ApiResponse(responseCode = "400",
-            description = "The id is not a UUID. The body is Spring's default error, not ApiError.")
+    @ApiResponse(responseCode = "400", description = "The id is not a valid UUID.",
+            content = @Content(schema = @Schema(implementation = ApiError.class)))
     @ApiResponse(responseCode = "404", description = "Unknown reservation.",
             content = @Content(schema = @Schema(implementation = ApiError.class)))
     @DeleteMapping("/{id}")
@@ -118,8 +118,8 @@ public class ReservationController {
     @ApiResponse(responseCode = "200", description = "The events, oldest first.",
             content = @Content(array = @ArraySchema(
                     schema = @Schema(implementation = ReservationEventResponse.class))))
-    @ApiResponse(responseCode = "400",
-            description = "The id is not a UUID. The body is Spring's default error, not ApiError.")
+    @ApiResponse(responseCode = "400", description = "The id is not a valid UUID.",
+            content = @Content(schema = @Schema(implementation = ApiError.class)))
     @ApiResponse(responseCode = "404", description = "Unknown reservation.",
             content = @Content(schema = @Schema(implementation = ApiError.class)))
     @GetMapping("/{id}/history")
