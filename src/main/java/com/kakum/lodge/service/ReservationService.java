@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
@@ -84,6 +85,7 @@ public class ReservationService {
     private Result create(UUID id, StayTerms terms) {
         var cabin = findCabin(terms.cabinId());
         checkCapacity(cabin, terms);
+        checkCheckInNotPast(terms);
         checkAvailable(terms);
         var total = pricing.totalFor(cabin, terms.dates());
         var saved = reservations.save(Reservation.book(id, terms, total, clock.instant()));
@@ -94,6 +96,12 @@ public class ReservationService {
         if (terms.guests() > cabin.getSleeps()) {
             throw new BadRequestException(
                     "Cabin " + cabin.getId() + " sleeps " + cabin.getSleeps() + " guests");
+        }
+    }
+
+    private void checkCheckInNotPast(StayTerms terms) {
+        if (terms.dates().checkIn().isBefore(LocalDate.now(clock))) {
+            throw new BadRequestException("Check-in cannot be in the past");
         }
     }
 

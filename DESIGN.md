@@ -10,7 +10,7 @@ Reservation: `id` (UUID chosen by the client), `cabinId`, `checkIn`, `checkOut`,
 
 | Operation | Request | Success | Errors |
 |---|---|---|---|
-| Book a cabin | `PUT /api/reservations/{id}` | `201` + `Location` first time; `200` on identical repeat | `400` invalid input, check-out not after check-in, stay over 365 nights, guests above [`sleeps`](https://github.com/isaiah-lartey/Spring-Fundamentals-Lab-1/blob/59c4892/src/main/java/com/kakum/lodge/model/Cabin.java#L8-L9) · `404` unknown cabin · `409` overlapping dates, or id reused with a different body |
+| Book a cabin | `PUT /api/reservations/{id}` | `201` + `Location` first time; `200` on identical repeat | `400` invalid input, check-out not after check-in, check-in in the past, stay over 365 nights, guests above [`sleeps`](https://github.com/isaiah-lartey/Spring-Fundamentals-Lab-1/blob/59c4892/src/main/java/com/kakum/lodge/model/Cabin.java#L8-L9) · `404` unknown cabin · `409` overlapping dates, or id reused with a different body |
 | Read | `GET /api/reservations/{id}` | `200` | `404` · `400` id not a UUID |
 | List | `GET /api/reservations?cabinId=` | `200` (new reservations only) | `400` non-numeric `cabinId` |
 | Cancel | `DELETE /api/reservations/{id}` | `204` (also on repeat); record kept as `CANCELLED` | `404` · `400` id not a UUID |

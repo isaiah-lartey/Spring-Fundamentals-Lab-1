@@ -22,6 +22,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -128,6 +129,27 @@ class ReservationApiTest {
         putReservation(OTHER_ID, body(3L, "2027-01-10", "2027-01-12", 2))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.message").value("Cabin 3 is already booked for those dates"));
+    }
+
+        @Test
+    void refusesACheckInInThePastWith400() throws Exception {
+        putReservation(ID, body(3L, "2020-01-01", "2020-01-04", 2))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Check-in cannot be in the past"));
+    }
+
+    @Test
+    void frontDeskWritesSkipTheReservationOverlapCheck() throws Exception {
+        book(ID, STANDARD_BODY);
+
+        String bookingBody = """
+                {"cabinId":3,"checkIn":"2027-01-09","checkOut":"2027-01-12","guests":2,
+                 "guestName":"Front Desk","phone":"0244111222"}
+                """;
+        mockMvc.perform(post("/api/bookings")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(bookingBody))
+                .andExpect(status().isCreated());
     }
 
     @Test
