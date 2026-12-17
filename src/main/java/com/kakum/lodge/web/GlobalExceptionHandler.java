@@ -1,6 +1,7 @@
 package com.kakum.lodge.web;
 
 import com.kakum.lodge.exception.BadRequestException;
+import com.kakum.lodge.exception.ConflictException;
 import com.kakum.lodge.exception.NotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -11,9 +12,6 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
-
-import com.kakum.lodge.exception.ConflictException;
-
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
