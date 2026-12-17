@@ -22,6 +22,15 @@ class StayTermsTest {
         assertThrows(BadRequestException.class, () -> termsFor(366));
     }
 
+    @Test
+    void rejectsNullDatesAndCabinId() {
+        assertThrows(BadRequestException.class,
+                () -> new StayTerms(3L, null, 2, "Nana Asante", "0277001122"));
+        assertThrows(BadRequestException.class,
+                () -> new StayTerms(null,
+                        new DateRange(CHECK_IN, CHECK_IN.plusDays(2)), 2, "Nana Asante", "0277001122"));
+    }
+
     private static StayTerms termsFor(int nights) {
         var dates = new DateRange(CHECK_IN, CHECK_IN.plusDays(nights));
         return new StayTerms(3L, dates, 2, "Nana Asante", "0277001122");
